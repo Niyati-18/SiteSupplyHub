@@ -1,0 +1,164 @@
+
+Screen:
+  Name: scrDashboard
+  Type: Dashboard
+  DataSources:
+    - Materials
+    - Suppliers
+    - ConstructionSites
+    - PurchaseOrders
+    - MaterialRequests
+    - StockTransactions
+
+  Layout:
+    Background: "#F4F6FA"
+    Navigation:
+      Component: cmpSidebar
+      SelectedItem: Dashboard
+
+    Header:
+      Title: "Dashboard"
+      Subtitle: "Construction Material Management Overview"
+      ShowDate: true
+      ShowRefresh: true
+
+    KPISection:
+      Columns: 3
+      Cards:
+        - Name: TotalMaterials
+          Label: "Total Materials"
+          Icon: boxes
+          Formula: "CountIf(Materials, IsActive = true)"
+
+        - Name: ActiveSuppliers
+          Label: "Active Suppliers"
+          Icon: truck
+          Formula: "CountIf(Suppliers, SupplierStatus.Value = \"Active\")"
+
+        - Name: ActiveSites
+          Label: "Active Sites"
+          Icon: building
+          Formula: "CountIf(ConstructionSites, ProjectStatus.Value = \"Active\")"
+
+        - Name: PendingOrders
+          Label: "Pending Orders"
+          Icon: shopping-cart
+          Formula: "CountIf(PurchaseOrders, OrderStatus.Value = \"Pending\")"
+
+        - Name: PendingRequests
+          Label: "Pending Requests"
+          Icon: clipboard-list
+          Formula: "CountIf(MaterialRequests, RequestStatus.Value = \"Pending\")"
+
+        - Name: LowStockItems
+          Label: "Low Stock Items"
+          Icon: alert-triangle
+          Formula: "Count of active materials where AvailableStock <= ReorderLevel"
+
+    InventoryOverview:
+      Title: "Inventory Overview"
+      Metrics:
+        - TotalAvailableStock
+        - LowStockMaterials
+        - OutOfStockMaterials
+      StockFormula: "OpeningStock + Stock In + Stock Return - Stock Out"
+      Chart:
+        Type: Bar
+        Title: "Stock by Material Category"
+
+    LowStockAlerts:
+      Title: "Low Stock Alerts"
+      DataSource: Materials
+      Columns:
+        - MaterialID
+        - Title
+        - Category
+        - AvailableStock
+        - ReorderLevel
+        - StockStatus
+      Filter: "IsActive = true AND AvailableStock <= ReorderLevel"
+      Action:
+        Label: "View All Inventory"
+        NavigateTo: scrMaterialInventory
+
+    RecentPurchaseOrders:
+      Title: "Recent Purchase Orders"
+      DataSource: PurchaseOrders
+      SortBy: OrderDate
+      SortOrder: Descending
+      Limit: 5
+      Columns:
+        - PurchaseOrderID
+        - SupplierID
+        - MaterialID
+        - SiteID
+        - OrderedQuantity
+        - ReceivedQuantity
+        - OrderStatus
+      Action:
+        Label: "View All Orders"
+        NavigateTo: scrPurchaseManagement
+
+    RecentMaterialRequests:
+      Title: "Recent Material Requests"
+      DataSource: MaterialRequests
+      SortBy: RequestDate
+      SortOrder: Descending
+      Limit: 5
+      Columns:
+        - RequestID
+        - MaterialID
+        - SiteID
+        - RequestedQuantity
+        - RequestedBy
+        - RequestStatus
+      Action:
+        Label: "View All Requests"
+        NavigateTo: scrMaterialRequests
+
+    RecentStockTransactions:
+      Title: "Recent Stock Movements"
+      DataSource: StockTransactions
+      SortBy: TransactionDate
+      SortOrder: Descending
+      Limit: 5
+      Columns:
+        - TransactionID
+        - MaterialID
+        - SiteID
+        - TransactionType
+        - Quantity
+        - TransactionDate
+      Action:
+        Label: "View All Transactions"
+        NavigateTo: scrStockTransactions
+
+    ConstructionSites:
+      Title: "Construction Sites"
+      DataSource: ConstructionSites
+      Columns:
+        - SiteID
+        - Title
+        - SiteEngineer
+        - Location
+        - ProjectStatus
+      Action:
+        Label: "View All Sites"
+        NavigateTo: scrSiteManagement
+
+  BusinessRules:
+    - "Stock In increases inventory"
+    - "Stock Out decreases inventory"
+    - "Stock Return increases inventory"
+    - "Do not use a CurrentStock column"
+    - "Do not double count PurchaseOrders.ReceivedQuantity"
+    - "Use Choice.Value when reading Choice fields"
+
+  Theme:
+    Primary: "#172B4D"
+    Accent: "#3B82F6"
+    Background: "#F4F6FA"
+    Card: "#FFFFFF"
+    Success: "#16A34A"
+    Warning: "#F59E0B"
+    Danger: "#DC2626"
