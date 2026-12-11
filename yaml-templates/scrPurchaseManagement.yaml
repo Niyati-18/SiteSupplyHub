@@ -1,0 +1,147 @@
+
+Screen:
+  Name: scrPurchaseManagement
+  Type: PurchaseManagement
+
+  DataSources:
+    - PurchaseOrders
+    - Suppliers
+    - Materials
+    - ConstructionSites
+    - StockTransactions
+
+  Layout:
+    Background: "#F4F6FA"
+    Navigation:
+      Component: cmpSidebar
+      SelectedItem: Purchase Management
+
+    Header:
+      Title: "Purchase Management"
+      Subtitle: "Create and monitor construction material purchase orders"
+      Actions:
+        - CreatePurchaseOrder
+        - Refresh
+
+    KPISection:
+      Columns: 3
+      Cards:
+        - Name: TotalOrders
+          Label: "Total Purchase Orders"
+          Formula: "CountRows(PurchaseOrders)"
+
+        - Name: PendingOrders
+          Label: "Pending Orders"
+          Formula: "CountIf(PurchaseOrders, OrderStatus.Value = \"Pending\")"
+
+        - Name: ApprovedOrders
+          Label: "Approved Orders"
+          Formula: "CountIf(PurchaseOrders, OrderStatus.Value = \"Approved\")"
+
+        - Name: PartialOrders
+          Label: "Partially Received"
+          Formula: "CountIf(PurchaseOrders, OrderStatus.Value = \"Partially Received\")"
+
+        - Name: ReceivedOrders
+          Label: "Received Orders"
+          Formula: "CountIf(PurchaseOrders, OrderStatus.Value = \"Received\")"
+
+        - Name: TotalPurchaseValue
+          Label: "Purchase Value"
+          Formula: "Sum of OrderedQuantity * UnitPrice for non-cancelled orders"
+
+    SearchAndFilters:
+      SearchFields:
+        - PurchaseOrderID
+      Filters:
+        - SupplierID
+        - MaterialID
+        - SiteID
+        - OrderStatus
+        - OrderDate
+
+    PurchaseOrderTable:
+      DataSource: PurchaseOrders
+      SortBy: OrderDate
+      SortOrder: Descending
+      Columns:
+        - PurchaseOrderID
+        - SupplierID
+        - MaterialID
+        - SiteID
+        - OrderedQuantity
+        - ReceivedQuantity
+        - UnitPrice
+        - OrderDate
+        - ExpectedDeliveryDate
+        - OrderStatus
+      RowActions:
+        - ViewDetails
+        - EditOrder
+        - UpdateReceipt
+
+    PurchaseOrderForm:
+      Fields:
+        - Title
+        - PurchaseOrderID
+        - SupplierID
+        - MaterialID
+        - SiteID
+        - OrderedQuantity
+        - UnitPrice
+        - OrderDate
+        - ExpectedDeliveryDate
+        - ReceivedQuantity
+        - OrderStatus
+        - Notes
+
+      DropdownRules:
+        SupplierID: "Active suppliers only"
+        MaterialID: "Active materials only"
+        SiteID: "Active sites only"
+
+      DefaultValues:
+        ReceivedQuantity: 0
+        OrderStatus: Draft
+
+      Validation:
+        PurchaseOrderID: Unique
+        OrderedQuantity: "> 0"
+        UnitPrice: ">= 0"
+        ReceivedQuantity: ">= 0 AND <= OrderedQuantity"
+        ExpectedDeliveryDate: ">= OrderDate"
+
+    ReceiptForm:
+      Fields:
+        - NewlyReceivedQuantity
+        - ReceiptDate
+
+      Validation:
+        NewlyReceivedQuantity: "> 0"
+        CumulativeReceivedQuantity: "<= OrderedQuantity"
+
+      OnSuccess:
+        - Update PurchaseOrders.ReceivedQuantity
+        - Update PurchaseOrders.OrderStatus
+        - Create StockTransactions record
+        - Generate unique TransactionID
+        - Set TransactionType to Stock In
+        - Copy MaterialID and SiteID from purchase order
+        - Set TransactionDate to ReceiptDate
+
+  BusinessRules:
+    - "One purchase order represents one material for one site"
+    - "Cancelled orders cannot receive materials"
+    - "Received quantity cannot exceed ordered quantity"
+    - "Stock receipt must create Stock In transaction"
+    - "Do not double count ReceivedQuantity in inventory"
+    - "Prevent duplicate receipt transactions"
+
+  Theme:
+    Primary: "#172B4D"
+    Accent: "#3B82F6"
+    Background: "#F4F6FA"
+    Card: "#FFFFFF"
+    Success: "#16A34A"
+    Warning: "#F59E0B"
+    Danger: "#DC2626"
