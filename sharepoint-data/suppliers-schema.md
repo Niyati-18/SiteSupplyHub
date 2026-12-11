@@ -1,70 +1,62 @@
 
 # Suppliers — SharePoint List Schema
 
-## Purpose
-Stores supplier information used for construction material purchasing.
+## 1. Purpose
+Stores supplier details used for purchasing construction materials.
 
-## SharePoint List Name
-Suppliers
+## 2. SharePoint List
+List Name: Suppliers
 
-## Columns
+## 3. Columns
 
-| Column Name | SharePoint Type | Required | Description |
-|---|---|---|---|
-| Title | Single line of text | Yes | Supplier name |
-| SupplierID | Single line of text | Yes | Unique supplier identifier |
-| ContactPerson | Single line of text | Yes | Supplier contact person |
-| PhoneNumber | Single line of text | Yes | Supplier contact number |
-| Email | Single line of text | No | Supplier email address |
-| Address | Multiple lines of text | Yes | Supplier address |
-| City | Single line of text | Yes | Supplier city |
-| SupplierStatus | Choice | Yes | Supplier operational status |
+| Column Name | SharePoint Type | Required |
+|---|---|---|
+| Title | Single line of text | Yes |
+| SupplierID | Single line of text | Yes |
+| ContactPerson | Single line of text | Yes |
+| PhoneNumber | Single line of text | Yes |
+| Email | Single line of text | No |
+| Address | Multiple lines of text | Yes |
+| City | Single line of text | Yes |
+| SupplierStatus | Choice | Yes |
 
-## SupplierStatus Choices
-
+## 4. SupplierStatus Choices
 - Active
 - Inactive
 
-## Sample Data Information
+## 5. Actual Sample Records
 
-The SharePoint list contains 8 supplier records.
+| Title | SupplierID | ContactPerson | PhoneNumber | Email | Address | City | SupplierStatus |
+|---|---|---|---|---|---|---|---|
+| Shree Buildmart Supplies | SUP001 | Rakesh Patel | +91 90000 00001 | rakesh.patel@example.com | Sample Address, Makarpura Industrial Area | Vadodara | Active |
+| Gujarat Steel Traders | SUP002 | Amit Shah | +91 90000 00002 | amit.shah@example.com | Sample Address, Nandesari Industrial Area | Vadodara | Active |
+| Sai Bricks and Blocks | SUP003 | Kiran Prajapati | +91 90000 00003 | kiran.prajapati@example.com | Sample Address, Ajwa Road | Vadodara | Active |
+| RiverStone Aggregates | SUP004 | Mahesh Solanki | +91 90000 00004 | mahesh.solanki@example.com | Sample Address, Waghodia Road | Vadodara | Active |
+| PrimeMix Concrete | SUP005 | Nilesh Desai | +91 90000 00005 | nilesh.desai@example.com | Sample Address, Savli GIDC | Vadodara | Active |
+| Urban Tiles and Surfaces | SUP006 | Pooja Mehta | +91 90000 00006 | pooja.mehta@example.com | Sample Address, Old Padra Road | Vadodara | Active |
+| ColorCoat Paints | SUP007 | Harsh Joshi | +91 90000 00007 | harsh.joshi@example.com | Sample Address, Gotri Road | Vadodara | Active |
+| ElectroPlumb Distributors | SUP008 | Neha Rao | +91 90000 00008 | neha.rao@example.com | Sample Address, Karelibaug | Vadodara | Active |
 
-SupplierID range:
-
-- SUP001
-- SUP002
-- SUP003
-- SUP004
-- SUP005
-- SUP006
-- SUP007
-- SUP008
-
-All eight sample suppliers were created with SupplierStatus = Active.
-
-The exact supplier names, contact details, addresses, and phone numbers must match the original supplier sample-data sheet.
-
-## Business Rules
+## 6. Business Rules
 
 1. SupplierID must be unique.
-2. New purchase orders can only use active suppliers.
+2. Only Active suppliers can be selected for new purchase orders.
 3. Inactive suppliers must not be available for new purchase orders.
 4. Existing purchase orders must retain their original SupplierID.
-5. Supplier records should not be deleted if they are referenced by purchase orders.
-6. SupplierStatus must contain one of the defined Choice values.
+5. Suppliers with purchase order history should not be deleted.
+6. SupplierStatus must use one of the configured Choice values.
 
-## Relationships
+## 7. Relationships
 
-Suppliers is related to PurchaseOrders through:
+Suppliers.SupplierID is referenced by:
 
-- Suppliers.SupplierID
 - PurchaseOrders.SupplierID
 
 This is a text-based relationship. No SharePoint Lookup column is used.
 
-## Power Apps Notes
+## 8. Power Apps Notes
 
-Read supplier status using:
+Read status:
 
 ```powerfx
 SupplierStatus.Value
@@ -79,7 +71,7 @@ Filter(
 )
 ```
 
-Update supplier status:
+Update status:
 
 ```powerfx
 Patch(
@@ -90,3 +82,9 @@ Patch(
     }
 )
 ```
+
+## 9. Sample Data Disclaimer
+
+The supplier names, contact names, phone numbers, email addresses, and addresses are fictional sample values from the original sample-data sheet.
+
+Phone numbers and example.com email addresses are placeholders and must be replaced with verified details before operational use.
