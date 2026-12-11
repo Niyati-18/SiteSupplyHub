@@ -1,0 +1,145 @@
+
+Screen:
+  Name: scrSiteManagement
+  Type: SiteManagement
+
+  DataSources:
+    - ConstructionSites
+    - PurchaseOrders
+    - MaterialRequests
+    - StockTransactions
+
+  Layout:
+    Background: "#F4F6FA"
+    Navigation:
+      Component: cmpSidebar
+      SelectedItem: Site Management
+
+    Header:
+      Title: "Site Management"
+      Subtitle: "Manage construction sites and monitor project activity"
+      Actions:
+        - AddSite
+        - Refresh
+
+    KPISection:
+      Columns: 4
+      Cards:
+        - Name: TotalSites
+          Label: "Total Sites"
+          Formula: "CountRows(ConstructionSites)"
+
+        - Name: ActiveSites
+          Label: "Active Sites"
+          Formula: "CountIf(ConstructionSites, ProjectStatus.Value = \"Active\")"
+
+        - Name: CompletedSites
+          Label: "Completed Sites"
+          Formula: "CountIf(ConstructionSites, ProjectStatus.Value = \"Completed\")"
+
+        - Name: OnHoldSites
+          Label: "On Hold Sites"
+          Formula: "CountIf(ConstructionSites, ProjectStatus.Value = \"On Hold\")"
+
+    SearchAndFilters:
+      SearchFields:
+        - Title
+        - SiteID
+        - Location
+        - SiteEngineer
+      Filters:
+        - ProjectStatus
+
+    SiteTable:
+      DataSource: ConstructionSites
+      Columns:
+        - SiteID
+        - Title
+        - Location
+        - SiteEngineer
+        - SiteEngineerEmail
+        - StartDate
+        - ExpectedCompletionDate
+        - ProjectStatus
+      RowActions:
+        - ViewDetails
+        - EditSite
+
+    SiteForm:
+      Fields:
+        - Title
+        - SiteID
+        - Location
+        - SiteEngineer
+        - SiteEngineerEmail
+        - StartDate
+        - ExpectedCompletionDate
+        - ProjectStatus
+
+      DefaultValues:
+        ProjectStatus: Active
+
+      Validation:
+        SiteID: Unique
+        Title: Required
+        Location: Required
+        SiteEngineer: Required
+        ExpectedCompletionDate: ">= StartDate"
+
+    SiteDetails:
+      Fields:
+        - Title
+        - SiteID
+        - Location
+        - SiteEngineer
+        - SiteEngineerEmail
+        - StartDate
+        - ExpectedCompletionDate
+        - ProjectStatus
+
+      RelatedPurchaseOrders:
+        DataSource: PurchaseOrders
+        Filter: "SiteID = selected SiteID"
+        Columns:
+          - PurchaseOrderID
+          - SupplierID
+          - MaterialID
+          - OrderedQuantity
+          - ReceivedQuantity
+          - OrderStatus
+
+      RelatedMaterialRequests:
+        DataSource: MaterialRequests
+        Filter: "SiteID = selected SiteID"
+        Columns:
+          - RequestID
+          - MaterialID
+          - RequestedQuantity
+          - RequestedBy
+          - RequestStatus
+
+      RelatedTransactions:
+        DataSource: StockTransactions
+        Filter: "SiteID = selected SiteID"
+        Columns:
+          - TransactionID
+          - MaterialID
+          - TransactionType
+          - Quantity
+          - TransactionDate
+
+  BusinessRules:
+    - "SiteID must be unique"
+    - "Only Active sites are selectable for new operational records"
+    - "Historical records remain available for inactive sites"
+    - "Do not delete sites with related records"
+    - "SiteID is a text field, not a Lookup"
+
+  Theme:
+    Primary: "#172B4D"
+    Accent: "#3B82F6"
+    Background: "#F4F6FA"
+    Card: "#FFFFFF"
+    Success: "#16A34A"
+    Warning: "#F59E0B"
+    Danger: "#DC2626"
