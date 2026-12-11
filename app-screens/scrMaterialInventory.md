@@ -1,150 +1,286 @@
 
-# Material Inventory Screen – SiteSupplyHub
+# Screen: Material Inventory
 
-## 1. Screen Overview
+## Screen Name
+scrMaterialInventory
 
-Screen Name: scrMaterialInventory
+## Purpose
+The Material Inventory screen manages all construction materials and displays their current available stock.
 
-Purpose:
-The Material Inventory screen manages all construction materials registered in the system.
+Users should be able to:
+- View all materials.
+- Search and filter materials.
+- Add new materials.
+- Edit existing material details.
+- View available stock.
+- Identify low-stock and out-of-stock materials.
+- Review stock movement history.
 
-Users can add new materials, view available quantities, update material information, search materials, and identify low-stock items.
+Available stock must be calculated dynamically using the StockTransactions list. Users must not manually edit stock balances.
 
-## 2. Screen Layout
+## Connected SharePoint Lists
 
-### A. Header
-- Screen title: Material Inventory
-- Subtitle: Manage construction materials and stock availability.
-- Add Material button
-- Refresh button
+### 1. Materials
 
-### B. Summary Cards
+Use the following columns:
+
+| Column Name | SharePoint Type |
+|---|---|
+| Title | Single line of text |
+| MaterialID | Single line of text |
+| Category | Choice |
+| Unit | Choice |
+| OpeningStock | Number |
+| ReorderLevel | Number |
+| UnitPrice | Currency |
+| IsActive | Yes/No |
+
+### 2. StockTransactions
+
+Use the following columns:
+
+| Column Name | SharePoint Type |
+|---|---|
+| Title | Single line of text |
+| TransactionID | Single line of text |
+| MaterialID | Single line of text |
+| SiteID | Single line of text |
+| TransactionType | Choice |
+| Quantity | Number |
+| TransactionDate | Date only |
+
+Do not assume additional columns or Lookup relationships.
+
+## Screen Layout
+
+### 1. Header Section
 
 Display:
+- Screen title: "Material Inventory"
+- Subtitle: "Manage construction materials and monitor stock availability."
+- Add Material button.
+- Refresh button.
 
-1. Total Materials
-   - Total number of registered materials.
+### 2. Inventory Summary Cards
 
-2. Available Materials
-   - Materials with available stock greater than zero.
+Display four KPI cards.
 
-3. Low Stock
-   - Materials at or below their reorder level.
+#### Card 1: Total Materials
+- Count materials where IsActive = true.
 
-4. Out of Stock
-   - Materials with zero available quantity.
+#### Card 2: Total Available Stock
+- Calculate the total available stock across active materials.
+- Use OpeningStock and StockTransactions.
 
-### C. Search and Filters
+#### Card 3: Low Stock Items
+- Count active materials where available stock is greater than zero and less than or equal to ReorderLevel.
+
+#### Card 4: Out of Stock
+- Count active materials where available stock equals zero.
+
+### 3. Search and Filter Section
 
 Provide:
-- Search by material name.
-- Filter by material category.
-- Filter by stock status.
-- Sort by material name.
-- Sort by available quantity.
+- Search input for Material Name or MaterialID.
+- Category dropdown.
+- Stock Status dropdown.
+- Active/Inactive filter.
 
-### D. Material Inventory Table
+Category choices:
+- Cement
+- Steel
+- Bricks and Blocks
+- Sand and Aggregate
+- Concrete
+- Tiles and Flooring
+- Paint and Finishing
+- Electrical
+- Plumbing
+- Other
 
-Display these columns:
+Stock Status choices:
+- All
+- In Stock
+- Low Stock
+- Out of Stock
 
-- Material ID
+### 4. Material Inventory Table
+
+Display materials in a clean table-style layout.
+
+Columns:
+
+| Display Name | Source |
+|---|---|
+| Material ID | MaterialID |
+| Material Name | Title |
+| Category | Category |
+| Unit | Unit |
+| Available Stock | Calculated value |
+| Reorder Level | ReorderLevel |
+| Unit Price | UnitPrice |
+| Stock Status | Calculated value |
+| Active Status | IsActive |
+
+Do not display a Description column because it does not exist in the Materials list.
+
+Each row should provide:
+- View Details
+- Edit Material
+
+### 5. Add Material Form
+
+When the user selects "Add Material", open a form.
+
+Fields:
+- Material Name (Title)
+- MaterialID
+- Category
+- Unit
+- OpeningStock
+- ReorderLevel
+- UnitPrice
+- IsActive
+
+Default:
+- IsActive = true.
+
+Validation:
+- Material Name is required.
+- MaterialID is required and must be unique.
+- Category is required.
+- Unit is required.
+- OpeningStock must be zero or greater.
+- ReorderLevel must be zero or greater.
+- UnitPrice must be zero or greater.
+
+Do not add a CurrentStock or Description field.
+
+### 6. Edit Material Form
+
+Allow users to edit:
 - Material Name
 - Category
 - Unit
-- Available Quantity
-- Reorder Level
-- Unit Price
-- Stock Status
-- Actions
+- ReorderLevel
+- UnitPrice
+- IsActive
 
-Actions:
-- View Details
-- Edit
-- Delete (only when permitted)
+MaterialID should remain unchanged after creation to preserve transaction history.
 
-### E. Add Material Form
+OpeningStock should not be casually edited after transactions have been recorded. Any correction must be handled carefully to avoid incorrect inventory balances.
 
-Fields:
-
-- Material Name
-- Material Category
-- Unit of Measurement
-- Reorder Level
-- Unit Price
-- Description
-
-Buttons:
-- Save
-- Cancel
-
-### F. Material Details
+### 7. Material Details Panel
 
 When a material is selected, display:
 
-- Material ID
 - Material Name
+- MaterialID
 - Category
 - Unit
-- Available Quantity
-- Reorder Level
-- Unit Price
-- Description
+- OpeningStock
+- Available Stock
+- ReorderLevel
+- UnitPrice
+- Active Status
 - Stock Status
-- Recent Stock Transactions
 
-## 3. Data Source
+Also show its recent stock transactions.
 
-SharePoint list:
-Materials
+Transaction history columns:
+- TransactionID
+- SiteID
+- TransactionType
+- Quantity
+- TransactionDate
 
-Stock availability must be calculated using:
-StockTransactions
+Sort transactions by TransactionDate in descending order.
 
-## 4. Business Logic
+## Stock Calculation Rules
 
-- Generate a unique Material ID for every material.
-- Material names must be required.
-- Category and unit must be selected from predefined choices.
-- Reorder level cannot be negative.
-- Unit price cannot be negative.
-- Available quantity must be calculated from stock transactions.
-- Do not allow users to directly overwrite calculated stock quantities.
-- Identify low-stock materials automatically.
-- Prevent deletion of materials that have existing transaction records.
-- Refresh inventory information after every stock transaction.
+Calculate available stock for each MaterialID using:
 
-## 5. Stock Status Rules
+Available Stock =
+OpeningStock
++ Total Stock In
++ Total Stock Return
+- Total Stock Out
 
-- In Stock: Available quantity is greater than reorder level.
-- Low Stock: Available quantity is greater than zero but less than or equal to reorder level.
-- Out of Stock: Available quantity equals zero.
+Transaction rules:
 
-## 6. User Interface Guidelines
+- Stock In increases available stock.
+- Stock Out decreases available stock.
+- Stock Return increases available stock.
+
+Use StockTransactions.TransactionType.Value to identify the transaction type.
+
+Only include transactions matching the selected MaterialID.
+
+For overall inventory, aggregate the material's transactions across all sites, including transactions where SiteID is blank.
+
+Do not calculate stock by adding PurchaseOrders.ReceivedQuantity because received quantities must already be recorded as Stock In transactions. Counting both would double-count stock.
+
+### Stock Status Rules
+
+| Condition | Status |
+|---|---|
+| Available Stock = 0 | Out of Stock |
+| Available Stock > 0 and Available Stock <= ReorderLevel | Low Stock |
+| Available Stock > ReorderLevel | In Stock |
+
+### Stock Validation
+
+- Available stock must not become negative.
+- Stock Out quantity must not exceed available stock.
+- Transaction quantity must always be greater than zero.
+- Inactive materials should not be selectable for new transactions.
+- Historical transactions must remain available even if a material becomes inactive.
+
+## Navigation
+
+Provide navigation to:
+- Dashboard - scrDashboard
+- Supplier Management - scrSupplierManagement
+- Purchase Management - scrPurchaseManagement
+- Material Requests - scrMaterialRequests
+- Stock Transactions - scrStockTransactions
+- Site Management - scrSiteManagement
+- Reports - scrReports
+
+## Power Apps Data Requirements
+
+Use these SharePoint data sources:
+- Materials
+- StockTransactions
+
+Recommended collections:
+- colMaterials
+- colStockTransactions
+
+Refresh both data sources when the screen loads or after a material or stock transaction is saved.
+
+Use exact SharePoint column names and correct data types.
+
+For Choice columns, use `.Value` when reading their selected values and the appropriate Choice record when writing data.
+
+MaterialID is a text column, not a Lookup column. Match records using MaterialID.
+
+## UI Design Guidelines
 
 - Use a professional inventory-management layout.
-- Display materials in a clean table-like structure.
-- Use clear category labels.
-- Use green for In Stock.
-- Use orange for Low Stock.
-- Use red for Out of Stock.
-- Use consistent buttons and form layouts.
-- Keep search and filters easily accessible.
+- Use a table-style material listing.
+- Keep KPI cards at the top.
+- Use clear stock status badges.
+- Use a right-side details panel or a clean details screen.
+- Use consistent spacing and typography.
+- Use appropriate icons for materials, stock, alerts and editing.
+- Keep forms simple and easy to use.
+- Ensure the screen works on different screen sizes.
 
-## 7. Functional Requirements
+## Expected Result
 
-- Add new materials.
-- Edit material details.
-- Search and filter inventory.
-- View individual material details.
-- Display calculated stock quantities.
-- Display low-stock alerts.
-- Navigate to related stock transactions.
-- Refresh inventory data.
+The final Material Inventory screen should allow users to manage materials and monitor their actual available stock.
 
-## 8. Important Rules
+All material information must come from the Materials list, and all stock movements must come from StockTransactions.
 
-- Use the existing Materials and StockTransactions lists.
-- Do not create duplicate material records.
-- Do not store manually calculated stock balances.
-- Do not hardcode material quantities.
-- Maintain accurate stock calculations.
+The screen must not depend on nonexistent columns such as CurrentStock or Description.
