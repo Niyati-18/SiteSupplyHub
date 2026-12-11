@@ -1,174 +1,255 @@
 
-# Material Requests Screen – SiteSupplyHub
+# Screen: Material Requests
 
-## 1. Screen Overview
+## Screen Name
+scrMaterialRequests
 
-Screen Name: scrMaterialRequests
+## Purpose
+Manage construction material requests raised by site engineers or authorized users.
 
-Purpose:
-The Material Requests screen allows construction site engineers to request materials required for their projects.
+Users should be able to create requests, review pending requests, approve or reject requests, and mark requests as fulfilled.
 
-Managers can review requests, approve or reject them, and monitor request fulfilment.
+## Connected SharePoint Lists
 
-## 2. Screen Layout
+1. MaterialRequests
+2. Materials
+3. ConstructionSites
+4. StockTransactions
 
-### A. Header
-- Screen title: Material Requests
-- Subtitle: Manage construction site material requirements.
-- New Request button
-- Refresh button
+## SharePoint Schema
 
-### B. Summary Cards
+### MaterialRequests
 
-Display:
+| Column | SharePoint Type |
+|---|---|
+| Title | Single line of text |
+| RequestID | Single line of text |
+| MaterialID | Single line of text |
+| SiteID | Single line of text |
+| RequestedQuantity | Number |
+| RequestDate | Date only |
+| RequiredDate | Date only |
+| RequestedBy | Single line of text |
+| RequestStatus | Choice |
 
-1. Total Requests
-   - Total number of material requests.
-
-2. Pending Requests
-   - Requests awaiting approval.
-
-3. Approved Requests
-   - Requests approved by managers.
-
-4. Rejected Requests
-   - Requests rejected by managers.
-
-### C. Search and Filters
-
-Provide:
-- Search by Request ID.
-- Search by Material Name.
-- Filter by Construction Site.
-- Filter by Request Status.
-- Filter by Request Date.
-
-### D. Material Request Table
-
-Display:
-
-- Request ID
-- Material Name
-- Construction Site
-- Requested Quantity
-- Request Date
-- Required Date
-- Requested By
-- Request Status
-- Actions
-
-Actions:
-- View Details
-- Approve
-- Reject
-- Edit (only when permitted)
-
-### E. New Material Request Form
-
-Fields:
-
-- Construction Site
-- Material
-- Requested Quantity
-- Required Date
-- Request Notes
-
-Automatically populated:
-- Request ID
-- Request Date
-- Requested By
-- Initial Request Status
-
-Buttons:
-- Submit Request
-- Cancel
-
-### F. Request Details
-
-When a request is selected, display:
-
-- Request ID
-- Material Name
-- Construction Site
-- Requested Quantity
-- Request Date
-- Required Date
-- Requested By
-- Request Status
-- Approved By
-- Approval Date
-- Manager Comments
-
-## 3. Data Sources
-
-SharePoint lists:
-
-- MaterialRequests
-- Materials
-- ConstructionSites
-- StockTransactions
-
-## 4. Business Logic
-
-- Generate a unique Request ID.
-- Material and construction site are mandatory.
-- Requested quantity must be greater than zero.
-- Required date cannot be earlier than request date.
-- Automatically capture the request date.
-- Automatically capture the requesting user's identity.
-- New requests must start with Pending status.
-- Managers can approve or reject pending requests.
-- Approved requests become eligible for material issue.
-- Rejected requests cannot be issued.
-- Do not reduce stock when a request is submitted or approved.
-- Reduce stock only when the material is actually issued.
-- Prevent repeated approval or rejection of an already processed request.
-
-## 5. Request Status
-
-Use the following statuses:
-
+RequestStatus choices:
 - Pending
 - Approved
 - Rejected
 - Fulfilled
 - Cancelled
 
-Status rules:
+### Related Lists
 
-- Pending: Waiting for manager approval.
-- Approved: Manager has approved the request.
-- Rejected: Manager has rejected the request.
-- Fulfilled: Requested materials have been issued.
-- Cancelled: Request has been cancelled.
+Materials:
+- MaterialID
+- Title
+- Unit
+- IsActive
+- ReorderLevel
+- OpeningStock
 
-## 6. User Interface Guidelines
+ConstructionSites:
+- SiteID
+- Title
+- ProjectStatus
 
-- Use a professional request-management interface.
-- Display requests in a table.
-- Make approval and rejection actions easy to identify.
-- Use orange for Pending.
-- Use green for Approved.
-- Use red for Rejected.
-- Use blue for Fulfilled.
-- Use grey for Cancelled.
+StockTransactions:
+- TransactionID
+- MaterialID
+- SiteID
+- TransactionType
+- Quantity
+- TransactionDate
 
-## 7. Functional Requirements
+## Screen Layout
 
-- Submit material requests.
-- View request details.
-- Search and filter requests.
-- Approve pending requests.
-- Reject pending requests.
-- Display approval information.
-- Navigate to material issue transactions.
-- Refresh request information.
+### 1. Header
 
-## 8. Important Rules
+Display:
+- Title: Material Requests
+- Subtitle: Manage and track construction material requirements.
+- Create Request button
+- Refresh button
 
-- Use existing SharePoint lists only.
-- Do not create a separate approval list.
-- Maintain relationships using Material ID and Site ID.
-- Only approved requests can be issued.
-- Approval must not automatically change stock.
-- Stock changes must be recorded through StockTransactions.
+### 2. Summary Cards
+
+**Total Requests**
+Count all material requests.
+
+**Pending Requests**
+Count requests where RequestStatus = Pending.
+
+**Approved Requests**
+Count requests where RequestStatus = Approved.
+
+**Fulfilled Requests**
+Count requests where RequestStatus = Fulfilled.
+
+**Rejected Requests**
+Count requests where RequestStatus = Rejected.
+
+### 3. Search and Filters
+
+Provide:
+- Search by RequestID.
+- Search by MaterialID.
+- Search by RequestedBy.
+- Site filter.
+- Request Status filter.
+- Request Date filter.
+
+### 4. Material Request Table
+
+Display:
+
+| Column | Source |
+|---|---|
+| Request ID | RequestID |
+| Material | MaterialID matched with Materials |
+| Site | SiteID matched with ConstructionSites |
+| Requested Quantity | RequestedQuantity |
+| Request Date | RequestDate |
+| Required Date | RequiredDate |
+| Requested By | RequestedBy |
+| Request Status | RequestStatus |
+
+Each row should provide:
+- View Details
+- Edit Request
+- Approve
+- Reject
+- Fulfill
+
+Only show actions appropriate to the current request status and user permissions.
+
+### 5. Create Request Form
+
+Fields:
+- RequestID
+- MaterialID
+- SiteID
+- RequestedQuantity
+- RequestDate
+- RequiredDate
+- RequestedBy
+- RequestStatus
+
+Form behavior:
+- Material dropdown displays only active materials.
+- Site dropdown displays only active construction sites.
+- Default RequestDate = Today().
+- Default RequestStatus = Pending.
+- RequestedBy can be populated from the current user's profile where appropriate.
+
+Validation:
+- RequestID must be unique.
+- MaterialID is required.
+- SiteID is required.
+- RequestedQuantity must be greater than zero.
+- RequestDate is required.
+- RequiredDate must not be earlier than RequestDate.
+- RequestedBy is required.
+
+### 6. Request Details Panel
+
+Display:
+- RequestID
+- Material name and MaterialID
+- Site name and SiteID
+- RequestedQuantity
+- RequestDate
+- RequiredDate
+- RequestedBy
+- RequestStatus
+
+Do not display ApprovedBy, ApprovalDate, or ManagerComments because these columns are not part of the finalized SharePoint list.
+
+### 7. Approve and Reject Actions
+
+For Pending requests:
+
+Approve:
+- Update RequestStatus to Approved.
+
+Reject:
+- Update RequestStatus to Rejected.
+
+Do not create stock transactions when approving or rejecting a request.
+
+### 8. Fulfill Request Action
+
+Only approved requests can be fulfilled.
+
+Before fulfillment:
+1. Calculate available stock for the requested MaterialID.
+2. Validate that sufficient stock is available.
+3. Confirm that the quantity to issue does not exceed available stock.
+
+When fulfilled:
+1. Create a StockTransactions record.
+2. Generate a unique TransactionID.
+3. Set MaterialID from the request.
+4. Set SiteID from the request.
+5. Set TransactionType = Stock Out.
+6. Set Quantity = RequestedQuantity.
+7. Set TransactionDate = Today() or the selected issue date.
+8. Update RequestStatus to Fulfilled.
+
+Prevent duplicate fulfillment and duplicate stock transactions.
+
+## Business Rules
+
+1. RequestID must be unique.
+2. Only active materials and active sites can be selected for new requests.
+3. RequestedQuantity must be greater than zero.
+4. Only Pending requests can be approved or rejected.
+5. Only Approved requests can be fulfilled.
+6. Rejected and Cancelled requests cannot be fulfilled.
+7. Fulfillment must create a Stock Out transaction.
+8. Stock must not become negative.
+9. Approval and rejection must not change inventory.
+10. Do not use fields that are not in the MaterialRequests schema.
+11. MaterialID and SiteID are text fields, not Lookup columns.
+
+## Navigation
+
+- Dashboard - scrDashboard
+- Material Inventory - scrMaterialInventory
+- Supplier Management - scrSupplierManagement
+- Purchase Management - scrPurchaseManagement
+- Stock Transactions - scrStockTransactions
+- Site Management - scrSiteManagement
+- Reports - scrReports
+
+## Power Apps Data Requirements
+
+SharePoint data sources:
+- MaterialRequests
+- Materials
+- ConstructionSites
+- StockTransactions
+
+Recommended collections:
+- colMaterialRequests
+- colMaterials
+- colSites
+- colStockTransactions
+
+Use RequestStatus.Value, ProjectStatus.Value, and Choice column syntax where appropriate.
+
+Match related data using MaterialID and SiteID.
+
+## UI Design Guidelines
+
+- Professional request-management interface.
+- Clear request status badges.
+- Pending requests should be easy to identify.
+- Simple request creation form.
+- Confirmation before approval, rejection, or fulfillment.
+- Clear validation messages.
+- Table-style layout with search and filters.
+
+## Expected Result
+
+Users should be able to raise material requests, approve or reject them, and fulfill approved requests through validated Stock Out transactions.
