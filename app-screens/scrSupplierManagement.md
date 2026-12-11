@@ -1,145 +1,208 @@
 
-# Supplier Management Screen – SiteSupplyHub
+# Screen: Supplier Management
 
-## 1. Screen Overview
+## Screen Name
+scrSupplierManagement
 
-Screen Name: scrSupplierManagement
+## Purpose
+Manage supplier information, monitor supplier status, and view purchase orders associated with each supplier.
 
-Purpose:
-The Supplier Management screen stores and manages information about suppliers who provide construction materials to the company.
+## Connected SharePoint Lists
+1. Suppliers
+2. PurchaseOrders
 
-Users can register suppliers, view supplier details, update contact information, and track their purchase history.
+## SharePoint Schema
 
-## 2. Screen Layout
+### Suppliers
 
-### A. Header
-- Screen title: Supplier Management
-- Subtitle: Manage construction material suppliers.
+| Column | SharePoint Type |
+|---|---|
+| Title | Single line of text |
+| SupplierID | Single line of text |
+| ContactPerson | Single line of text |
+| PhoneNumber | Single line of text |
+| Email | Single line of text |
+| Address | Multiple lines of text |
+| City | Single line of text |
+| SupplierStatus | Choice |
+
+SupplierStatus choices:
+- Active
+- Inactive
+
+### PurchaseOrders
+
+Use these columns when displaying supplier purchase history:
+
+- PurchaseOrderID
+- SupplierID
+- MaterialID
+- SiteID
+- OrderedQuantity
+- UnitPrice
+- OrderDate
+- ExpectedDeliveryDate
+- ReceivedQuantity
+- OrderStatus
+- Notes
+
+## Screen Layout
+
+### 1. Header
+Display:
+- Title: Supplier Management
+- Subtitle: Manage supplier details and purchase relationships.
 - Add Supplier button
 - Refresh button
 
-### B. Summary Cards
+### 2. Summary Cards
 
 Display:
 
-1. Total Suppliers
-   - Total registered suppliers.
+**Total Suppliers**
+Count all supplier records.
 
-2. Active Suppliers
-   - Suppliers currently available for business.
+**Active Suppliers**
+Count suppliers where SupplierStatus = Active.
 
-3. Inactive Suppliers
-   - Suppliers marked as inactive.
+**Inactive Suppliers**
+Count suppliers where SupplierStatus = Inactive.
 
-4. Total Purchase Orders
-   - Number of purchase orders associated with suppliers.
+**Total Purchase Orders**
+Count purchase orders associated with all suppliers.
 
-### C. Search and Filters
+### 3. Search and Filters
 
 Provide:
-- Search by supplier name.
-- Search by contact person.
-- Filter by supplier status.
-- Filter by location.
-- Sort alphabetically.
+- Search by supplier name, SupplierID, contact person, or city.
+- Supplier Status filter: All, Active, Inactive.
+- City filter.
 
-### D. Supplier Table
+### 4. Supplier Table
 
 Display:
 
-- Supplier ID
-- Supplier Name
-- Contact Person
-- Phone Number
-- Email Address
-- Location
-- Supplier Status
-- Actions
+| Column | Source |
+|---|---|
+| Supplier ID | SupplierID |
+| Supplier Name | Title |
+| Contact Person | ContactPerson |
+| Phone Number | PhoneNumber |
+| Email | Email |
+| City | City |
+| Supplier Status | SupplierStatus |
 
-Actions:
+Each row should provide:
 - View Details
-- Edit
-- Delete (only when permitted)
+- Edit Supplier
 
-### E. Add Supplier Form
+### 5. Add Supplier Form
 
 Fields:
-
-- Supplier Name
-- Contact Person
-- Phone Number
-- Email Address
+- Supplier Name (Title)
+- SupplierID
+- ContactPerson
+- PhoneNumber
+- Email
 - Address
 - City
-- Supplier Status
+- SupplierStatus
 
-Buttons:
-- Save
-- Cancel
+Default SupplierStatus: Active.
 
-### F. Supplier Details
+Validation:
+- Supplier Name is required.
+- SupplierID is required and unique.
+- ContactPerson is required.
+- PhoneNumber is required.
+- Address is required.
+- City is required.
+- Email is optional but must be valid when entered.
 
-When a supplier is selected, display:
+### 6. Edit Supplier Form
 
-- Supplier ID
+Allow editing:
+- Title
+- ContactPerson
+- PhoneNumber
+- Email
+- Address
+- City
+- SupplierStatus
+
+SupplierID should remain unchanged after creation.
+
+### 7. Supplier Details Panel
+
+Display:
 - Supplier Name
-- Contact Person
-- Phone Number
-- Email Address
-- Complete Address
-- Supplier Status
-- Total Purchase Orders
-- Recent Purchase History
+- SupplierID
+- ContactPerson
+- PhoneNumber
+- Email
+- Address
+- City
+- SupplierStatus
 
-## 3. Data Source
+Also display purchase order history.
 
-SharePoint list:
-Suppliers
+Purchase history columns:
+- PurchaseOrderID
+- MaterialID
+- SiteID
+- OrderedQuantity
+- ReceivedQuantity
+- OrderDate
+- OrderStatus
 
-Related SharePoint list:
-PurchaseOrders
+Filter PurchaseOrders using SupplierID.
 
-## 4. Business Logic
+## Business Rules
 
-- Generate a unique Supplier ID for every supplier.
-- Supplier name is mandatory.
-- Phone number and email should be validated.
-- Supplier status must be Active or Inactive.
-- Only active suppliers should be selectable for new purchase orders.
-- Existing purchase history must remain available when supplier information is edited.
-- Prevent deletion of suppliers linked to existing purchase orders.
-- Refresh supplier information after updates.
+1. SupplierID must be unique.
+2. Only Active suppliers can be selected when creating new purchase orders.
+3. Inactive suppliers must remain visible in historical purchase records.
+4. Do not delete suppliers with existing purchase orders.
+5. SupplierID is a text field, not a Lookup column.
+6. Do not create additional supplier fields that are not in the SharePoint schema.
 
-## 5. Supplier Status
+## Navigation
 
-- Active: Supplier can be selected for new purchases.
-- Inactive: Supplier cannot be selected for new purchases.
+- Dashboard - scrDashboard
+- Material Inventory - scrMaterialInventory
+- Purchase Management - scrPurchaseManagement
+- Material Requests - scrMaterialRequests
+- Stock Transactions - scrStockTransactions
+- Site Management - scrSiteManagement
+- Reports - scrReports
 
-## 6. User Interface Guidelines
+## Power Apps Data Requirements
 
-- Use a professional supplier-management interface.
-- Display supplier records in a clean table.
-- Use clear status indicators.
-- Use blue for general information.
-- Use green for Active suppliers.
-- Use grey for Inactive suppliers.
-- Keep forms simple and easy to use.
+SharePoint data sources:
+- Suppliers
+- PurchaseOrders
 
-## 7. Functional Requirements
+Recommended collections:
+- colSuppliers
+- colPurchaseOrders
 
-- Add suppliers.
-- Edit supplier information.
-- Search suppliers.
-- Filter suppliers.
-- View supplier details.
-- Display supplier purchase history.
-- Prevent deletion of suppliers with linked purchase records.
-- Refresh supplier records.
+Use SupplierStatus.Value when reading the Choice column.
 
-## 8. Important Rules
+Use SupplierID to match supplier records with PurchaseOrders.SupplierID.
 
-- Use the existing Suppliers and PurchaseOrders lists.
-- Do not create unnecessary supplier-related lists.
-- Do not allow inactive suppliers in new purchase orders.
-- Maintain supplier relationships using Supplier ID.
-- Do not hardcode supplier records.
+Refresh both data sources after adding or updating a supplier.
+
+## UI Design Guidelines
+
+- Professional supplier-management interface.
+- Clean table layout.
+- Search and filter controls above the table.
+- Status badges for Active and Inactive.
+- Supplier details in a side panel or separate details screen.
+- Simple, well-organized forms.
+- Consistent typography, spacing, and colors.
+
+## Expected Result
+
+Users should be able to manage suppliers, update supplier information, monitor active status, and view the purchase history associated with each supplier.
+
