@@ -1,0 +1,126 @@
+
+Screen:
+  Name: scrStockTransactions
+  Type: StockTransactionManagement
+
+  DataSources:
+    - StockTransactions
+    - Materials
+    - ConstructionSites
+
+  Layout:
+    Background: "#F4F6FA"
+    Navigation:
+      Component: cmpSidebar
+      SelectedItem: Stock Transactions
+
+    Header:
+      Title: "Stock Transactions"
+      Subtitle: "Monitor and record material stock movements"
+      Actions:
+        - AddTransaction
+        - Refresh
+
+    KPISection:
+      Columns: 4
+      Cards:
+        - Name: TotalTransactions
+          Label: "Total Transactions"
+          Formula: "CountRows(StockTransactions)"
+
+        - Name: TotalStockIn
+          Label: "Stock In"
+          Formula: "Sum Quantity where TransactionType.Value = Stock In"
+
+        - Name: TotalStockOut
+          Label: "Stock Out"
+          Formula: "Sum Quantity where TransactionType.Value = Stock Out"
+
+        - Name: TotalStockReturn
+          Label: "Stock Return"
+          Formula: "Sum Quantity where TransactionType.Value = Stock Return"
+
+    SearchAndFilters:
+      SearchFields:
+        - TransactionID
+        - MaterialID
+      Filters:
+        - MaterialID
+        - SiteID
+        - TransactionType
+        - TransactionDate
+
+    TransactionTable:
+      DataSource: StockTransactions
+      SortBy: TransactionDate
+      SortOrder: Descending
+      Columns:
+        - TransactionID
+        - MaterialID
+        - SiteID
+        - TransactionType
+        - Quantity
+        - TransactionDate
+      RowActions:
+        - ViewDetails
+
+    AddTransactionForm:
+      Fields:
+        - Title
+        - TransactionID
+        - MaterialID
+        - SiteID
+        - TransactionType
+        - Quantity
+        - TransactionDate
+
+      DropdownRules:
+        MaterialID: "Active materials only"
+        SiteID: "Active sites only; optional for central inventory"
+
+      DefaultValues:
+        TransactionDate: Today
+
+      Validation:
+        TransactionID: Unique
+        Quantity: "> 0"
+        StockOut: "Quantity <= AvailableStock"
+
+    TransactionDetails:
+      Fields:
+        - TransactionID
+        - MaterialID
+        - SiteID
+        - TransactionType
+        - Quantity
+        - TransactionDate
+
+  StockCalculation:
+    Formula: "OpeningStock + StockIn + StockReturn - StockOut"
+
+  TransactionRules:
+    StockIn:
+      Effect: IncreaseStock
+
+    StockOut:
+      Effect: DecreaseStock
+
+    StockReturn:
+      Effect: IncreaseStock
+
+  BusinessRules:
+    - "Quantity must be greater than zero"
+    - "Stock Out cannot create negative stock"
+    - "Only active materials can be selected for new transactions"
+    - "Historical transactions must remain available"
+    - "Do not assume ReferenceID or Remarks"
+    - "Purchase receipts and fulfilled requests should create transactions through their respective workflows"
+    - "Prevent duplicate transaction creation"
+
+  Theme:
+    Primary: "#172B4D"
+    Accent: "#3B82F6"
+    Background: "#F4F6FA"
+    Card: "#FFFFFF"
+    Success: "#16A34A"
+    Danger: "#DC2626"
