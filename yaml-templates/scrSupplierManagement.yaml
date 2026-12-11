@@ -1,0 +1,135 @@
+
+Screen:
+  Name: scrSupplierManagement
+  Type: SupplierManagement
+
+  DataSources:
+    - Suppliers
+    - PurchaseOrders
+
+  Layout:
+    Background: "#F4F6FA"
+    Navigation:
+      Component: cmpSidebar
+      SelectedItem: Supplier Management
+
+    Header:
+      Title: "Supplier Management"
+      Subtitle: "Manage supplier information and purchase relationships"
+      Actions:
+        - AddSupplier
+        - Refresh
+
+    KPISection:
+      Columns: 4
+      Cards:
+        - Name: TotalSuppliers
+          Label: "Total Suppliers"
+          Formula: "CountRows(Suppliers)"
+
+        - Name: ActiveSuppliers
+          Label: "Active Suppliers"
+          Formula: "CountIf(Suppliers, SupplierStatus.Value = \"Active\")"
+
+        - Name: InactiveSuppliers
+          Label: "Inactive Suppliers"
+          Formula: "CountIf(Suppliers, SupplierStatus.Value = \"Inactive\")"
+
+        - Name: TotalPurchaseOrders
+          Label: "Total Purchase Orders"
+          Formula: "CountRows(PurchaseOrders)"
+
+    SearchAndFilters:
+      SearchFields:
+        - Title
+        - SupplierID
+        - ContactPerson
+        - City
+      Filters:
+        - SupplierStatus
+        - City
+
+    SupplierTable:
+      DataSource: Suppliers
+      Columns:
+        - SupplierID
+        - Title
+        - ContactPerson
+        - PhoneNumber
+        - Email
+        - City
+        - SupplierStatus
+      RowActions:
+        - ViewDetails
+        - EditSupplier
+
+    AddSupplierForm:
+      Fields:
+        - Title
+        - SupplierID
+        - ContactPerson
+        - PhoneNumber
+        - Email
+        - Address
+        - City
+        - SupplierStatus
+      DefaultValues:
+        SupplierStatus: Active
+      Validation:
+        SupplierID: Unique
+        Title: Required
+        ContactPerson: Required
+        PhoneNumber: Required
+        Address: Required
+        City: Required
+        Email: Optional
+
+    EditSupplierForm:
+      EditableFields:
+        - Title
+        - ContactPerson
+        - PhoneNumber
+        - Email
+        - Address
+        - City
+        - SupplierStatus
+      ReadOnlyFields:
+        - SupplierID
+
+    SupplierDetails:
+      Fields:
+        - Title
+        - SupplierID
+        - ContactPerson
+        - PhoneNumber
+        - Email
+        - Address
+        - City
+        - SupplierStatus
+
+      PurchaseHistory:
+        DataSource: PurchaseOrders
+        Filter: "SupplierID = selected SupplierID"
+        Columns:
+          - PurchaseOrderID
+          - MaterialID
+          - SiteID
+          - OrderedQuantity
+          - ReceivedQuantity
+          - OrderDate
+          - OrderStatus
+
+  BusinessRules:
+    - "SupplierID must be unique"
+    - "Only active suppliers can be selected for new purchase orders"
+    - "Inactive suppliers remain visible in historical records"
+    - "Do not delete suppliers with related purchase orders"
+    - "SupplierID is a text field, not a Lookup"
+
+  Theme:
+    Primary: "#172B4D"
+    Accent: "#3B82F6"
+    Background: "#F4F6FA"
+    Card: "#FFFFFF"
+    Success: "#16A34A"
+    Warning: "#F59E0B"
