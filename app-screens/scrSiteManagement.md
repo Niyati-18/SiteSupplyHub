@@ -1,163 +1,254 @@
 
-# Site Management Screen – SiteSupplyHub
+# Screen: Site Management
 
-## 1. Screen Overview
+## Screen Name
+scrSiteManagement
 
-Screen Name: scrSiteManagement
+## Purpose
+Manage construction site information and monitor the status of construction projects.
 
-Purpose:
-The Site Management screen manages construction projects and their associated locations.
+Users should be able to add sites, update site information, view assigned site engineers, and monitor related purchase orders, material requests, and stock transactions.
 
-Users can register construction sites, assign site engineers, view project details, and monitor material requests and stock transactions for each site.
+## Connected SharePoint Lists
 
-## 2. Screen Layout
+1. ConstructionSites
+2. PurchaseOrders
+3. MaterialRequests
+4. StockTransactions
 
-### A. Header
-- Screen title: Site Management
-- Subtitle: Manage construction projects and site information.
-- Add Site button
-- Refresh button
+## SharePoint Schema
 
-### B. Summary Cards
+### ConstructionSites
 
-Display:
+| Column | SharePoint Type |
+|---|---|
+| Title | Single line of text |
+| SiteID | Single line of text |
+| Location | Multiple lines of text |
+| SiteEngineer | Single line of text |
+| SiteEngineerEmail | Single line of text |
+| StartDate | Date only |
+| ExpectedCompletionDate | Date only |
+| ProjectStatus | Choice |
 
-1. Total Sites
-   - Total registered construction sites.
-
-2. Active Sites
-   - Sites currently under construction.
-
-3. Completed Sites
-   - Sites where construction work is completed.
-
-4. On-Hold Sites
-   - Sites where construction work is temporarily stopped.
-
-### C. Search and Filters
-
-Provide:
-- Search by Site Name.
-- Search by Site ID.
-- Filter by Project Status.
-- Filter by Location.
-- Sort by Site Name.
-
-### D. Construction Site Table
-
-Display:
-
-- Site ID
-- Site Name
-- Project Location
-- Site Engineer
-- Start Date
-- Expected Completion Date
-- Project Status
-- Actions
-
-Actions:
-- View Details
-- Edit
-- Delete (only when permitted)
-
-### E. Add Construction Site Form
-
-Fields:
-
-- Site Name
-- Project Location
-- Site Engineer Name
-- Site Engineer Email
-- Start Date
-- Expected Completion Date
-- Project Status
-
-Buttons:
-- Save Site
-- Cancel
-
-### F. Site Details
-
-When a site is selected, display:
-
-- Site ID
-- Site Name
-- Project Location
-- Site Engineer
-- Contact Email
-- Start Date
-- Expected Completion Date
-- Project Status
-- Total Material Requests
-- Pending Material Requests
-- Total Stock Issued
-- Recent Stock Transactions
-
-## 3. Data Sources
-
-SharePoint lists:
-
-- ConstructionSites
-- MaterialRequests
-- StockTransactions
-- PurchaseOrders
-
-## 4. Business Logic
-
-- Generate a unique Site ID.
-- Site name and location are mandatory.
-- Site engineer information must be captured.
-- Expected completion date cannot be earlier than start date.
-- Project status must be selected from predefined choices.
-- Only active construction sites should be selectable for new material requests.
-- Display material requests and stock transactions related to the selected site.
-- Do not delete sites with existing requests or stock transactions.
-- Refresh site information after updates.
-
-## 5. Project Status
-
-Use the following statuses:
-
+ProjectStatus choices:
 - Active
 - Completed
 - On Hold
 - Cancelled
 
-Status rules:
+### Related Lists
 
-- Active: Construction work is ongoing.
-- Completed: Construction work has finished.
-- On Hold: Construction work is temporarily stopped.
-- Cancelled: Construction project has been cancelled.
+PurchaseOrders:
+- PurchaseOrderID
+- SupplierID
+- MaterialID
+- SiteID
+- OrderedQuantity
+- ReceivedQuantity
+- OrderStatus
 
-## 6. User Interface Guidelines
+MaterialRequests:
+- RequestID
+- MaterialID
+- SiteID
+- RequestedQuantity
+- RequestedBy
+- RequestStatus
 
-- Use a professional project-management interface.
-- Display construction sites in a clean table.
-- Use clear project status indicators.
-- Use green for Active.
-- Use blue for Completed.
-- Use orange for On Hold.
-- Use grey for Cancelled.
-- Keep site details organized and readable.
+StockTransactions:
+- TransactionID
+- MaterialID
+- SiteID
+- TransactionType
+- Quantity
+- TransactionDate
 
-## 7. Functional Requirements
+## Screen Layout
 
-- Add construction sites.
-- Edit site information.
-- Search and filter sites.
-- View site details.
-- Display site-specific material requests.
-- Display site-specific stock transactions.
-- Show project status.
-- Refresh site records.
+### 1. Header
 
-## 8. Important Rules
+Display:
+- Title: Site Management
+- Subtitle: Manage construction sites and monitor project progress.
+- Add Site button
+- Refresh button
 
-- Use the existing ConstructionSites list.
-- Do not create additional project lists.
-- Maintain relationships using Site ID.
-- Do not allow new requests for inactive sites.
-- Preserve historical site transactions and requests.
-- Do not hardcode construction site records.
+### 2. Summary Cards
+
+**Total Sites**
+Count all construction sites.
+
+**Active Sites**
+Count sites where ProjectStatus = Active.
+
+**Completed Sites**
+Count sites where ProjectStatus = Completed.
+
+**On Hold Sites**
+Count sites where ProjectStatus = On Hold.
+
+### 3. Search and Filters
+
+Provide:
+- Search by Site Name.
+- Search by SiteID.
+- Search by Location.
+- Search by Site Engineer.
+- Project Status filter.
+
+### 4. Construction Sites Table
+
+Display:
+
+| Column | Source |
+|---|---|
+| Site ID | SiteID |
+| Site Name | Title |
+| Location | Location |
+| Site Engineer | SiteEngineer |
+| Engineer Email | SiteEngineerEmail |
+| Start Date | StartDate |
+| Expected Completion | ExpectedCompletionDate |
+| Project Status | ProjectStatus |
+
+Each row should provide:
+- View Details
+- Edit Site
+
+### 5. Add Site Form
+
+Fields:
+- Site Name (Title)
+- SiteID
+- Location
+- SiteEngineer
+- SiteEngineerEmail
+- StartDate
+- ExpectedCompletionDate
+- ProjectStatus
+
+Default ProjectStatus = Active.
+
+Validation:
+- Site Name is required.
+- SiteID is required and unique.
+- Location is required.
+- SiteEngineer is required.
+- StartDate is required.
+- ExpectedCompletionDate must not be earlier than StartDate.
+- SiteEngineerEmail is optional but must be valid when entered.
+
+### 6. Edit Site Form
+
+Allow editing:
+- Title
+- Location
+- SiteEngineer
+- SiteEngineerEmail
+- StartDate
+- ExpectedCompletionDate
+- ProjectStatus
+
+SiteID should remain unchanged after creation.
+
+### 7. Site Details Panel
+
+Display:
+- Site Name
+- SiteID
+- Location
+- SiteEngineer
+- SiteEngineerEmail
+- StartDate
+- ExpectedCompletionDate
+- ProjectStatus
+
+Also display related records.
+
+#### Purchase Orders
+
+Filter PurchaseOrders using SiteID.
+
+Display:
+- PurchaseOrderID
+- SupplierID
+- MaterialID
+- OrderedQuantity
+- ReceivedQuantity
+- OrderStatus
+
+#### Material Requests
+
+Filter MaterialRequests using SiteID.
+
+Display:
+- RequestID
+- MaterialID
+- RequestedQuantity
+- RequestedBy
+- RequestStatus
+
+#### Stock Transactions
+
+Filter StockTransactions using SiteID.
+
+Display:
+- TransactionID
+- MaterialID
+- TransactionType
+- Quantity
+- TransactionDate
+
+## Business Rules
+
+1. SiteID must be unique.
+2. Only Active sites should be selectable for new operational records.
+3. Completed, On Hold, or Cancelled sites must remain visible in historical records.
+4. Do not delete sites with related purchase orders, requests, or stock transactions.
+5. SiteID is a text column, not a Lookup column.
+6. Do not assume additional columns beyond the finalized schema.
+
+## Navigation
+
+- Dashboard - scrDashboard
+- Material Inventory - scrMaterialInventory
+- Supplier Management - scrSupplierManagement
+- Purchase Management - scrPurchaseManagement
+- Material Requests - scrMaterialRequests
+- Stock Transactions - scrStockTransactions
+- Reports - scrReports
+
+## Power Apps Data Requirements
+
+SharePoint data sources:
+- ConstructionSites
+- PurchaseOrders
+- MaterialRequests
+- StockTransactions
+
+Recommended collections:
+- colSites
+- colPurchaseOrders
+- colMaterialRequests
+- colStockTransactions
+
+Use ProjectStatus.Value when reading the Choice column.
+
+Match related records using SiteID.
+
+Refresh related data when a site is added or updated.
+
+## UI Design Guidelines
+
+- Professional construction project-management interface.
+- Use a table-style site listing.
+- Display project status with clear badges.
+- Use a clean form for adding and editing sites.
+- Show related records in organized sections or tabs.
+- Use readable date formats.
+- Maintain consistent spacing and typography.
+
+## Expected Result
+
+Users should be able to manage construction site details and monitor the purchase orders, material requests, and stock movements associated with each site.
