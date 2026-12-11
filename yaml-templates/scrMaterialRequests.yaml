@@ -1,0 +1,139 @@
+
+Screen:
+  Name: scrMaterialRequests
+  Type: MaterialRequestManagement
+
+  DataSources:
+    - MaterialRequests
+    - Materials
+    - ConstructionSites
+    - StockTransactions
+
+  Layout:
+    Background: "#F4F6FA"
+    Navigation:
+      Component: cmpSidebar
+      SelectedItem: Material Requests
+
+    Header:
+      Title: "Material Requests"
+      Subtitle: "Manage and track construction material requirements"
+      Actions:
+        - CreateRequest
+        - Refresh
+
+    KPISection:
+      Columns: 3
+      Cards:
+        - Name: TotalRequests
+          Label: "Total Requests"
+          Formula: "CountRows(MaterialRequests)"
+
+        - Name: PendingRequests
+          Label: "Pending Requests"
+          Formula: "CountIf(MaterialRequests, RequestStatus.Value = \"Pending\")"
+
+        - Name: ApprovedRequests
+          Label: "Approved Requests"
+          Formula: "CountIf(MaterialRequests, RequestStatus.Value = \"Approved\")"
+
+        - Name: FulfilledRequests
+          Label: "Fulfilled Requests"
+          Formula: "CountIf(MaterialRequests, RequestStatus.Value = \"Fulfilled\")"
+
+        - Name: RejectedRequests
+          Label: "Rejected Requests"
+          Formula: "CountIf(MaterialRequests, RequestStatus.Value = \"Rejected\")"
+
+    SearchAndFilters:
+      SearchFields:
+        - RequestID
+        - MaterialID
+        - RequestedBy
+      Filters:
+        - SiteID
+        - RequestStatus
+        - RequestDate
+
+    RequestTable:
+      DataSource: MaterialRequests
+      SortBy: RequestDate
+      SortOrder: Descending
+      Columns:
+        - RequestID
+        - MaterialID
+        - SiteID
+        - RequestedQuantity
+        - RequestDate
+        - RequiredDate
+        - RequestedBy
+        - RequestStatus
+      RowActions:
+        - ViewDetails
+        - EditRequest
+        - Approve
+        - Reject
+        - Fulfill
+
+    RequestForm:
+      Fields:
+        - Title
+        - RequestID
+        - MaterialID
+        - SiteID
+        - RequestedQuantity
+        - RequestDate
+        - RequiredDate
+        - RequestedBy
+        - RequestStatus
+
+      DropdownRules:
+        MaterialID: "Active materials only"
+        SiteID: "Active sites only"
+
+      DefaultValues:
+        RequestDate: Today
+        RequestStatus: Pending
+
+      Validation:
+        RequestID: Unique
+        RequestedQuantity: "> 0"
+        RequiredDate: ">= RequestDate"
+        RequestedBy: Required
+
+    ApprovalActions:
+      Pending:
+        - Approve
+        - Reject
+
+      Approved:
+        - Fulfill
+
+      Fulfillment:
+        Steps:
+          - Validate available stock
+          - Create StockTransactions record
+          - Generate unique TransactionID
+          - Set TransactionType to Stock Out
+          - Copy MaterialID and SiteID from request
+          - Set Quantity to RequestedQuantity
+          - Set TransactionDate to issue date
+          - Update RequestStatus to Fulfilled
+
+  BusinessRules:
+    - "Only Pending requests can be approved or rejected"
+    - "Only Approved requests can be fulfilled"
+    - "Rejected and Cancelled requests cannot be fulfilled"
+    - "Fulfillment creates Stock Out transaction"
+    - "Prevent duplicate fulfillment"
+    - "Stock cannot become negative"
+    - "Do not include approval metadata columns"
+
+  Theme:
+    Primary: "#172B4D"
+    Accent: "#3B82F6"
+    Background: "#F4F6FA"
+    Card: "#FFFFFF"
+    Success: "#16A34A"
+    Warning: "#F59E0B"
+    Danger: "#DC2626"
