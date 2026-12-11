@@ -1,0 +1,207 @@
+
+Screen:
+  Name: scrReports
+  Type: ReportsAnalytics
+
+  DataSources:
+    - Materials
+    - Suppliers
+    - ConstructionSites
+    - PurchaseOrders
+    - MaterialRequests
+    - StockTransactions
+
+  Layout:
+    Background: "#F4F6FA"
+    Navigation:
+      Component: cmpSidebar
+      SelectedItem: Reports
+
+    Header:
+      Title: "Reports and Analytics"
+      Subtitle: "Analyze inventory, purchasing, and construction activity"
+      Actions:
+        - RefreshReports
+
+    ReportFilters:
+      Controls:
+        - StartDate
+        - EndDate
+        - MaterialCategory
+        - MaterialID
+        - SupplierID
+        - SiteID
+        - OrderStatus
+        - RequestStatus
+
+    InventoryReport:
+      Title: "Inventory Overview"
+      Metrics:
+        - TotalActiveMaterials
+        - TotalAvailableStock
+        - LowStockMaterials
+        - OutOfStockMaterials
+
+      Table:
+        DataSource: Materials
+        Columns:
+          - MaterialID
+          - Title
+          - Category
+          - Unit
+          - OpeningStock
+          - StockIn
+          - StockOut
+          - StockReturn
+          - AvailableStock
+          - ReorderLevel
+          - StockStatus
+
+      Formula: "OpeningStock + StockIn + StockReturn - StockOut"
+
+    StockMovementReport:
+      Title: "Stock Movement Analysis"
+
+      Metrics:
+        - TotalStockIn
+        - TotalStockOut
+        - TotalStockReturn
+
+      Chart:
+        Type: Bar
+        Category: TransactionType
+        Value: Quantity
+
+      Table:
+        DataSource: StockTransactions
+        Columns:
+          - TransactionID
+          - MaterialID
+          - SiteID
+          - TransactionType
+          - Quantity
+          - TransactionDate
+
+    PurchaseReport:
+      Title: "Purchase Analysis"
+
+      Metrics:
+        - TotalPurchaseOrders
+        - PendingOrders
+        - ApprovedOrders
+        - PartiallyReceivedOrders
+        - ReceivedOrders
+        - TotalPurchaseValue
+
+      Charts:
+        - PurchaseValueBySupplier
+        - PurchaseOrderStatus
+        - PurchaseActivityOverTime
+
+      Table:
+        DataSource: PurchaseOrders
+        Columns:
+          - PurchaseOrderID
+          - SupplierID
+          - MaterialID
+          - SiteID
+          - OrderedQuantity
+          - ReceivedQuantity
+          - UnitPrice
+          - OrderDate
+          - ExpectedDeliveryDate
+          - OrderStatus
+
+      PurchaseValueFormula: "OrderedQuantity * UnitPrice for non-cancelled orders"
+
+    MaterialRequestReport:
+      Title: "Material Request Analysis"
+
+      Metrics:
+        - TotalRequests
+        - PendingRequests
+        - ApprovedRequests
+        - FulfilledRequests
+        - RejectedRequests
+
+      Charts:
+        - RequestsByStatus
+        - RequestsBySite
+        - RequestedQuantityByMaterial
+
+      Table:
+        DataSource: MaterialRequests
+        Columns:
+          - RequestID
+          - MaterialID
+          - SiteID
+          - RequestedQuantity
+          - RequestDate
+          - RequiredDate
+          - RequestedBy
+          - RequestStatus
+
+    SupplierReport:
+      Title: "Supplier Analysis"
+
+      Metrics:
+        - TotalSuppliers
+        - ActiveSuppliers
+        - InactiveSuppliers
+
+      Table:
+        DataSource: Suppliers
+        Columns:
+          - SupplierID
+          - Title
+          - City
+          - SupplierStatus
+          - TotalPurchaseOrders
+          - TotalPurchaseValue
+
+    SiteReport:
+      Title: "Construction Site Analysis"
+
+      Metrics:
+        - TotalSites
+        - ActiveSites
+        - CompletedSites
+        - OnHoldSites
+        - CancelledSites
+
+      Table:
+        DataSource: ConstructionSites
+        Columns:
+          - SiteID
+          - Title
+          - SiteEngineer
+          - StartDate
+          - ExpectedCompletionDate
+          - ProjectStatus
+          - TotalPurchaseOrders
+          - TotalMaterialRequests
+
+  ExportOptions:
+    - CSV
+    - Excel
+    - Print
+
+  BusinessRules:
+    - "Use all six finalized SharePoint lists"
+    - "Calculate available stock using StockTransactions"
+    - "Do not use CurrentStock"
+    - "Do not double count PurchaseOrders.ReceivedQuantity"
+    - "Exclude Cancelled purchase orders from purchase value"
+    - "Use exact Choice column values"
+    - "Match related records using MaterialID, SupplierID, and SiteID"
+    - "Apply report filters to relevant data"
+    - "Consider SharePoint delegation limits"
+
+  Theme:
+    Primary: "#172B4D"
+    Accent: "#3B82F6"
+    Background: "#F4F6FA"
+    Card: "#FFFFFF"
+    Success: "#16A34A"
+    Warning: "#F59E0B"
+    Danger: "#DC2626"
