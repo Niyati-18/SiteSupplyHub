@@ -1,0 +1,154 @@
+
+Screen:
+  Name: scrMaterialInventory
+  Type: InventoryManagement
+
+  DataSources:
+    - Materials
+    - StockTransactions
+
+  Layout:
+    Background: "#F4F6FA"
+    Navigation:
+      Component: cmpSidebar
+      SelectedItem: Material Inventory
+
+    Header:
+      Title: "Material Inventory"
+      Subtitle: "Manage materials and monitor stock availability"
+      Actions:
+        - AddMaterial
+        - Refresh
+
+    KPISection:
+      Columns: 4
+      Cards:
+        - Name: TotalMaterials
+          Label: "Total Materials"
+          Formula: "CountIf(Materials, IsActive = true)"
+
+        - Name: TotalAvailableStock
+          Label: "Available Stock"
+          Formula: "Sum of calculated available stock for active materials"
+
+        - Name: LowStock
+          Label: "Low Stock Items"
+          Formula: "Count of active materials where AvailableStock > 0 and AvailableStock <= ReorderLevel"
+
+        - Name: OutOfStock
+          Label: "Out of Stock"
+          Formula: "Count of active materials where AvailableStock = 0"
+
+    SearchAndFilters:
+      SearchFields:
+        - Title
+        - MaterialID
+      Filters:
+        - Category
+        - StockStatus
+        - IsActive
+      StockStatusOptions:
+        - All
+        - In Stock
+        - Low Stock
+        - Out of Stock
+
+    InventoryTable:
+      DataSource: Materials
+      Columns:
+        - MaterialID
+        - Title
+        - Category
+        - Unit
+        - AvailableStock
+        - ReorderLevel
+        - UnitPrice
+        - StockStatus
+        - IsActive
+      RowActions:
+        - ViewDetails
+        - EditMaterial
+
+    AddMaterialForm:
+      Fields:
+        - Title
+        - MaterialID
+        - Category
+        - Unit
+        - OpeningStock
+        - ReorderLevel
+        - UnitPrice
+        - IsActive
+      DefaultValues:
+        IsActive: true
+      Validation:
+        MaterialID: Unique
+        OpeningStock: ">= 0"
+        ReorderLevel: ">= 0"
+        UnitPrice: ">= 0"
+
+    EditMaterialForm:
+      EditableFields:
+        - Title
+        - Category
+        - Unit
+        - ReorderLevel
+        - UnitPrice
+        - IsActive
+      ReadOnlyFields:
+        - MaterialID
+      ProtectedFields:
+        - OpeningStock
+
+    MaterialDetails:
+      Fields:
+        - Title
+        - MaterialID
+        - Category
+        - Unit
+        - OpeningStock
+        - AvailableStock
+        - ReorderLevel
+        - UnitPrice
+        - IsActive
+        - StockStatus
+
+      TransactionHistory:
+        DataSource: StockTransactions
+        Filter: "MaterialID = selected MaterialID"
+        Columns:
+          - TransactionID
+          - SiteID
+          - TransactionType
+          - Quantity
+          - TransactionDate
+
+  StockCalculation:
+    Formula: "OpeningStock + TotalStockIn + TotalStockReturn - TotalStockOut"
+    Rules:
+      - "Stock In adds quantity"
+      - "Stock Out subtracts quantity"
+      - "Stock Return adds quantity"
+      - "Calculate overall stock across all sites"
+      - "Include blank SiteID transactions in overall stock"
+      - "Do not use CurrentStock"
+      - "Do not double count purchase receipts"
+
+  StockStatus:
+    - Condition: "AvailableStock = 0"
+      Value: "Out of Stock"
+      Color: "#DC2626"
+
+    - Condition: "AvailableStock > 0 AND AvailableStock <= ReorderLevel"
+      Value: "Low Stock"
+      Color: "#F59E0B"
+
+    - Condition: "AvailableStock > ReorderLevel"
+      Value: "In Stock"
+      Color: "#16A34A"
+
+  Theme:
+    Primary: "#172B4D"
+    Accent: "#3B82F6"
+    Background: "#F4F6FA"
+    Card: "#FFFFFF"
