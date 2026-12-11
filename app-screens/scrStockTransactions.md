@@ -1,177 +1,239 @@
 
-# Stock Transactions Screen – SiteSupplyHub
+# Screen: Stock Transactions
 
-## 1. Screen Overview
+## Screen Name
+scrStockTransactions
 
-Screen Name: scrStockTransactions
+## Purpose
+Record and monitor all material stock movements.
 
-Purpose:
-The Stock Transactions screen records and monitors every movement of construction materials.
+This screen maintains the transaction history used to calculate available inventory.
 
-It tracks incoming materials, issued materials, and returned materials to maintain accurate inventory balances.
+Users should be able to view Stock In, Stock Out, and Stock Return transactions and record permitted stock movements.
 
-## 2. Screen Layout
+## Connected SharePoint Lists
 
-### A. Header
-- Screen title: Stock Transactions
-- Subtitle: Monitor all material stock movements.
-- New Transaction button
-- Refresh button
+1. StockTransactions
+2. Materials
+3. ConstructionSites
 
-### B. Summary Cards
+## SharePoint Schema
 
-Display:
+### StockTransactions
 
-1. Total Transactions
-   - Total number of recorded transactions.
+| Column | SharePoint Type |
+|---|---|
+| Title | Single line of text |
+| TransactionID | Single line of text |
+| MaterialID | Single line of text |
+| SiteID | Single line of text |
+| TransactionType | Choice |
+| Quantity | Number |
+| TransactionDate | Date only |
 
-2. Stock In
-   - Total quantity of materials received.
-
-3. Stock Out
-   - Total quantity of materials issued.
-
-4. Stock Returns
-   - Total quantity of materials returned.
-
-### C. Search and Filters
-
-Provide:
-- Search by Transaction ID.
-- Search by Material Name.
-- Filter by Transaction Type.
-- Filter by Construction Site.
-- Filter by Transaction Date.
-
-### D. Transaction Table
-
-Display:
-
-- Transaction ID
-- Material Name
-- Construction Site
-- Transaction Type
-- Quantity
-- Transaction Date
-- Reference ID
-- Recorded By
-- Actions
-
-Actions:
-- View Details
-
-### E. New Stock Transaction Form
-
-Fields:
-
-- Material
-- Transaction Type
-- Quantity
-- Construction Site
-- Transaction Date
-- Reference ID
-- Remarks
-
-Buttons:
-- Save Transaction
-- Cancel
-
-### F. Transaction Details
-
-When a transaction is selected, display:
-
-- Transaction ID
-- Material Name
-- Material ID
-- Transaction Type
-- Quantity
-- Construction Site
-- Transaction Date
-- Reference ID
-- Recorded By
-- Remarks
-
-## 3. Data Sources
-
-SharePoint lists:
-
-- StockTransactions
-- Materials
-- ConstructionSites
-- PurchaseOrders
-- MaterialRequests
-
-## 4. Business Logic
-
-- Generate a unique Transaction ID.
-- Material is mandatory.
-- Quantity must be greater than zero.
-- Transaction date is mandatory.
-- Automatically capture the user who records the transaction.
-- Every transaction must be saved as a separate record.
-- Do not overwrite previous transaction records.
-- Refresh stock calculations after every successful transaction.
-
-### Stock Calculation Rules
-
-Stock In:
-- Increases available stock.
-- Used for recording received purchases.
-
-Stock Out:
-- Decreases available stock.
-- Used for recording issued materials.
-
-Stock Return:
-- Increases available stock.
-- Used for recording returned usable materials.
-
-Available Stock =
-Opening Stock + Total Stock In + Total Stock Return - Total Stock Out
-
-### Validation Rules
-
-- Stock Out cannot exceed available stock.
-- Stock Return must reference a valid previous issue.
-- Purchase receipt transactions must reference a valid purchase order.
-- Material issue transactions must reference an approved material request.
-- Cancelled or rejected requests cannot generate issue transactions.
-- Prevent duplicate receipt or issue transactions.
-
-## 5. Transaction Types
-
-Use the following transaction types:
-
+TransactionType choices:
 - Stock In
 - Stock Out
 - Stock Return
 
-## 6. User Interface Guidelines
+### Related Lists
 
-- Use a professional stock-management interface.
-- Display transactions in a table.
-- Use green for Stock In.
-- Use red for Stock Out.
-- Use blue for Stock Return.
-- Highlight quantities clearly.
-- Keep transaction forms simple.
+Materials:
+- MaterialID
+- Title
+- Unit
+- OpeningStock
+- ReorderLevel
+- IsActive
 
-## 7. Functional Requirements
+ConstructionSites:
+- SiteID
+- Title
+- ProjectStatus
 
-- Record incoming stock.
-- Record outgoing stock.
-- Record returned materials.
-- View transaction history.
-- Search and filter transactions.
-- Display stock movement summaries.
-- Refresh inventory balances.
-- Navigate to related purchase orders and material requests.
+## Screen Layout
 
-## 8. Important Rules
+### 1. Header
 
-- StockTransactions is the central record of stock movements.
-- Never manually overwrite available stock.
-- Do not delete historical transactions.
-- Use correction transactions instead of changing historical quantities.
-- Do not update stock directly from purchase or request forms.
-- Ensure every stock movement is recorded only once.
+Display:
+- Title: Stock Transactions
+- Subtitle: Monitor and record material stock movements.
+- Add Transaction button
+- Refresh button
+
+### 2. Summary Cards
+
+**Total Transactions**
+Count all stock transaction records.
+
+**Stock In**
+Sum Quantity where TransactionType = Stock In.
+
+**Stock Out**
+Sum Quantity where TransactionType = Stock Out.
+
+**Stock Return**
+Sum Quantity where TransactionType = Stock Return.
+
+### 3. Search and Filter Section
+
+Provide:
+- Search by TransactionID.
+- Search by MaterialID.
+- Material filter.
+- Site filter.
+- Transaction Type filter.
+- Transaction Date filter.
+
+### 4. Transaction Table
+
+Display:
+
+| Column | Source |
+|---|---|
+| Transaction ID | TransactionID |
+| Material | MaterialID matched with Materials |
+| Site | SiteID matched with ConstructionSites |
+| Transaction Type | TransactionType |
+| Quantity | Quantity |
+| Transaction Date | TransactionDate |
+
+Display transactions in descending TransactionDate order.
+
+Each row should provide:
+- View Details
+
+Do not provide direct editing or deletion of historical stock movements unless an authorized correction workflow is implemented.
+
+### 5. Add Transaction Form
+
+Fields:
+- TransactionID
+- MaterialID
+- SiteID
+- TransactionType
+- Quantity
+- TransactionDate
+
+Form behavior:
+- Generate a unique TransactionID.
+- Material dropdown should display active materials.
+- Site dropdown should display active sites.
+- SiteID may be blank for central inventory transactions.
+- TransactionDate defaults to Today().
+
+Validation:
+- TransactionID must be unique.
+- MaterialID is required.
+- TransactionType is required.
+- Quantity must be greater than zero.
+- TransactionDate is required.
+- Stock Out must not exceed available stock.
+- Stock Return must be validated against the applicable business process.
+
+### 6. Transaction Details Panel
+
+Display:
+- TransactionID
+- Material name
+- MaterialID
+- Site name, if available
+- SiteID, if available
+- TransactionType
+- Quantity
+- TransactionDate
+
+Do not display ReferenceID, Remarks, or RecordedBy because these fields are not part of the finalized list.
+
+## Stock Calculation Rules
+
+Available Stock =
+OpeningStock
++ Total Stock In
++ Total Stock Return
+- Total Stock Out
+
+Rules:
+- Stock In adds quantity.
+- Stock Out subtracts quantity.
+- Stock Return adds quantity.
+
+Use TransactionType.Value to identify the transaction type.
+
+For overall material inventory, include transactions across all sites, including blank SiteID transactions.
+
+For site-specific reporting, calculate transaction movements using both MaterialID and SiteID. Do not assume that OpeningStock is divided among individual sites because the Materials list stores only one OpeningStock value per material.
+
+### Stock Validation
+
+1. Quantity must always be greater than zero.
+2. Stock Out must not cause negative inventory.
+3. Only active materials can be selected for new transactions.
+4. Only active sites can be selected when a site is specified.
+5. Historical transactions must remain available.
+6. Do not count PurchaseOrders.ReceivedQuantity separately when calculating stock.
+7. Every actual receipt must be represented by Stock In.
+8. Every actual issue must be represented by Stock Out.
+9. Returns must be represented by Stock Return.
+
+## Transaction Creation Rules
+
+Stock In:
+- Can be recorded for received materials.
+- Increase available stock.
+
+Stock Out:
+- Can be recorded for material issued to a construction site.
+- Decrease available stock.
+- Validate available quantity before saving.
+
+Stock Return:
+- Can be recorded for materials returned to inventory.
+- Increase available stock.
+- Must represent an actual return.
+
+Purchase order receipts and fulfilled material requests should create their corresponding stock transactions through their respective screens. Avoid creating duplicate transactions manually.
+
+## Power Apps Data Requirements
+
+SharePoint data sources:
+- StockTransactions
+- Materials
+- ConstructionSites
+
+Recommended collections:
+- colStockTransactions
+- colMaterials
+- colSites
+
+Use exact SharePoint column names.
+
+Use TransactionType.Value when reading the Choice column.
+
+Match records using MaterialID and SiteID.
+
+Refresh the transaction and material data after saving a transaction.
+
+## Navigation
+
+- Dashboard - scrDashboard
+- Material Inventory - scrMaterialInventory
+- Supplier Management - scrSupplierManagement
+- Purchase Management - scrPurchaseManagement
+- Material Requests - scrMaterialRequests
+- Site Management - scrSiteManagement
+- Reports - scrReports
+
+## UI Design Guidelines
+
+- Clean transaction-management interface.
+- Use distinct visual badges for Stock In, Stock Out, and Stock Return.
+- Show summary cards at the top.
+- Use a searchable transaction table.
+- Keep the transaction form simple.
+- Display quantity and date clearly.
+- Confirm important actions before saving.
+
+## Expected Result
+
+Users should be able to record and review stock movements while maintaining an accurate transaction-based inventory balance.
