@@ -1,0 +1,12 @@
+
+ListName,Title,MaterialID,Category,Unit,OpeningStock,ReorderLevel,UnitPrice,IsActive
+Materials,OPC Cement 50kg,MAT001,Cement,Bags,500,100,380,TRUE
+Materials,TMT Steel Bars 12mm,MAT002,Steel,Metric Tons,20,5,62000,TRUE
+Materials,Red Clay Bricks,MAT003,Bricks and Blocks,Pieces,10000,2000,8,TRUE
+Materials,River Sand,MAT004,Sand and Aggregate,Cubic Feet,500,100,55,TRUE
+Materials,Coarse Aggregate,MAT005,Sand and Aggregate,Cubic Feet,400,100,45,TRUE
+Materials,Ready Mix Concrete,MAT006,Concrete,Cubic Meters,50,10,5500,TRUE
+Materials,Ceramic Floor Tiles,MAT007,Tiles and Flooring,Boxes,200,40,650,TRUE
+Materials,Interior Wall Paint,MAT008,Paint and Finishing,Liters,100,20,280,TRUE
+Materials,PVC Electrical Conduit,MAT009,Electrical,Pieces,300,50,65,TRUE
+Materials,PVC Plumbing Pipes,MAT010,Plumbing,Pieces,250,50,180,TRUE
